@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Allergy Test</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --cream:   #fdf6ec;
+  --warm:    #f5ebe0;
+  --sand:    #e8d5c0;
+  --rust:    #c45c2e;
+  --rust2:   #e07345;
+  --brown:   #5a3e2b;
+  --green:   #3d7a5f;
+  --green2:  #52a67d;
+  --text:    #2c1a0e;
+  --muted:   #9a7d68;
+  --white:   #ffffff;
+}
+
+body {
+  font-family: 'Outfit', sans-serif;
+  background: var(--cream);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex; align-items: center; justify-content: center;
+  padding: 24px;
+  overflow: hidden;
+}
+
+/* organic background blobs */
+body::before, body::after {
+  content: ''; position: fixed; border-radius: 50%; pointer-events: none; z-index: 0;
+}
+body::before {
+  width: 500px; height: 500px;
+  background: radial-gradient(circle, rgba(196,92,46,0.10) 0%, transparent 70%);
+  top: -100px; right: -80px;
+}
+body::after {
+  width: 400px; height: 400px;
+  background: radial-gradient(circle, rgba(61,122,95,0.10) 0%, transparent 70%);
+  bottom: -80px; left: -60px;
+}
+
+/* floating dots decoration */
+.dots {
+  position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden;
+}
+.dot {
+  position: absolute; border-radius: 50%;
+  background: var(--sand); opacity: .45;
+  animation: floatDot 12s ease-in-out infinite alternate;
+}
+@keyframes floatDot {
+  from { transform: translateY(0); }
+  to   { transform: translateY(-18px); }
+}
+
+.wrapper {
+  position: relative; z-index: 1;
+  width: 100%; max-width: 420px;
+}
+
+/* ── SCREENS ── */
+.screen { display: none; flex-direction: column; align-items: center; }
+.screen.active { display: flex; animation: slideIn .45s cubic-bezier(.22,1,.36,1) both; }
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(28px) scale(.98); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* ══════════════════════════════════
+   PAGE 1 — FORM
+══════════════════════════════════ */
+.brand {
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 36px;
+}
+.brand-icon {
+  width: 42px; height: 42px; border-radius: 12px;
+  background: var(--rust); display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+}
+.brand-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 20px; font-weight: 700; color: var(--brown);
+  letter-spacing: .01em;
+}
+
+.hero-headline {
+  font-family: 'Playfair Display', serif;
+  font-size: 42px; font-weight: 700; line-height: 1.12;
+  text-align: center; margin-bottom: 12px; color: var(--text);
+}
+.hero-headline span { font-style: italic; color: var(--rust); }
+
+.hero-sub {
+  font-size: 15px; color: var(--muted); text-align: center;
+  margin-bottom: 38px; line-height: 1.65; max-width: 300px;
+}
+
+/* card */
+.card {
+  background: var(--white);
+  border: 1.5px solid var(--sand);
+  border-radius: 24px;
+  padding: 30px 26px;
+  width: 100%; margin-bottom: 16px;
+  box-shadow: 0 4px 32px rgba(90,62,43,0.07);
+}
+
+.field { margin-bottom: 18px; }
+.field:last-child { margin-bottom: 0; }
+
+label {
+  display: block; font-size: 11px; font-weight: 600;
+  letter-spacing: .13em; text-transform: uppercase;
+  color: var(--muted); margin-bottom: 8px;
+}
+
+input, select {
+  width: 100%; background: var(--cream);
+  border: 1.5px solid var(--sand);
+  border-radius: 12px; padding: 13px 15px;
+  font-family: 'Outfit', sans-serif; font-size: 15px; color: var(--text);
+  outline: none; transition: border-color .2s, box-shadow .2s; appearance: none;
+}
+input::placeholder { color: var(--muted); }
+input:focus, select:focus {
+  border-color: var(--rust); box-shadow: 0 0 0 3px rgba(196,92,46,.12);
+}
+select option { background: var(--white); }
+
+/* select arrow */
+.select-wrap { position: relative; }
+.select-wrap::after {
+  content: ''; position: absolute; right: 15px; top: 50%; transform: translateY(-50%);
+  width: 0; height: 0;
+  border-left: 5px solid transparent; border-right: 5px solid transparent;
+  border-top: 6px solid var(--muted); pointer-events: none;
+}
+
+.btn-start {
+  width: 100%; background: var(--rust);
+  color: var(--white); border: none; border-radius: 16px;
+  padding: 17px; font-family: 'Outfit', sans-serif;
+  font-size: 16px; font-weight: 600; cursor: pointer;
+  transition: background .2s, transform .15s, box-shadow .2s;
+  letter-spacing: .03em;
+  box-shadow: 0 4px 20px rgba(196,92,46,.35);
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.btn-start:hover { background: var(--rust2); transform: translateY(-2px); box-shadow: 0 8px 28px rgba(196,92,46,.4); }
+.btn-start:active { transform: scale(.98); }
+
+.fine-print {
+  font-size: 11px; color: var(--muted); text-align: center;
+  line-height: 1.7; margin-top: 14px; max-width: 310px;
+}
+
+/* ══════════════════════════════════
+   PAGE 2 — FINGERPRINT
+══════════════════════════════════ */
+.fp-hello {
+  font-family: 'Playfair Display', serif;
+  font-size: 28px; font-weight: 700;
+  text-align: center; margin-bottom: 6px; color: var(--text);
+}
+.fp-hello em { font-style: italic; color: var(--rust); }
+.fp-instruction {
+  font-size: 14px; color: var(--muted); text-align: center;
+  margin-bottom: 44px; line-height: 1.65;
+}
+
+/* fingerprint zone */
+.fp-zone {
+  position: relative; width: 200px; height: 200px; margin-bottom: 30px;
+  user-select: none; -webkit-user-select: none;
+}
+
+/* animated rings */
+.fp-ring {
+  position: absolute; inset: 0; border-radius: 50%;
+  border: 1.5px solid rgba(196,92,46,0.22);
+  animation: fpring 2.8s ease-in-out infinite;
+}
+.fp-ring.r2 { animation-delay: .93s; }
+.fp-ring.r3 { animation-delay: 1.86s; }
+@keyframes fpring {
+  0%   { transform: scale(1);    opacity: .6; }
+  50%  { transform: scale(1.35); opacity: 0;  }
+  100% { transform: scale(1);    opacity: 0;  }
+}
+
+/* arc progress */
+.fp-arc-svg {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  pointer-events: none; overflow: visible;
+}
+#fp-arc {
+  stroke-dasharray: 565;
+  stroke-dashoffset: 565;
+  transition: stroke-dashoffset .1s linear;
+}
+
+/* the button circle */
+.fp-circle {
+  position: absolute; inset: 22px;
+  background: var(--white);
+  border: 2px solid var(--sand);
+  border-radius: 50%;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 7px;
+  cursor: pointer;
+  transition: border-color .25s, box-shadow .25s, transform .15s;
+  -webkit-tap-highlight-color: transparent; touch-action: none;
+  box-shadow: 0 4px 24px rgba(90,62,43,0.08);
+}
+.fp-circle:hover { border-color: var(--rust); box-shadow: 0 6px 30px rgba(196,92,46,.18); }
+.fp-circle:active { transform: scale(.96); }
+.fp-circle.scanning { border-color: var(--rust); box-shadow: 0 0 0 4px rgba(196,92,46,.15); }
+.fp-circle.scanning .fp-svg { animation: fpglow 1s ease-in-out infinite alternate; }
+@keyframes fpglow {
+  from { opacity: .5; filter: drop-shadow(0 0 4px rgba(196,92,46,.5)); }
+  to   { opacity: 1;  filter: drop-shadow(0 0 12px rgba(196,92,46,.8)); }
+}
+
+/* sweep line */
+.fp-sweep-clip {
+  position: absolute; inset: 22px; border-radius: 50%; overflow: hidden; pointer-events: none;
+}
+.fp-sweep-bar {
+  position: absolute; left: 0; right: 0; height: 2.5px; top: 50%;
+  background: linear-gradient(90deg, transparent, var(--rust) 35%, var(--rust2) 65%, transparent);
+  opacity: 0;
+}
+.fp-circle.scanning ~ .fp-sweep-clip .fp-sweep-bar {
+  animation: sweepbar 1.0s ease-in-out infinite; opacity: 1;
+}
+@keyframes sweepbar {
+  0%   { top: 8%;  }
+  50%  { top: 92%; }
+  100% { top: 8%;  }
+}
+
+/* fingerprint SVG */
+.fp-svg { width: 58px; height: 58px; }
+.fp-tag {
+  font-size: 10px; font-weight: 600; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--muted); line-height: 1;
+}
+.fp-circle.scanning .fp-tag { color: var(--rust); }
+
+/* hint + progress bar */
+.fp-hint {
+  font-size: 14px; color: var(--muted); text-align: center;
+  margin-bottom: 20px;
+}
+.fp-hint strong { color: var(--rust); font-weight: 600; }
+
+.fp-bar-wrap {
+  width: 100%; display: flex; align-items: center; gap: 12px;
+  opacity: 0; transition: opacity .3s;
+}
+.fp-bar-wrap.show { opacity: 1; }
+.fp-bar-track {
+  flex: 1; height: 4px; background: var(--warm); border-radius: 2px; overflow: hidden;
+}
+.fp-bar-fill {
+  height: 100%; width: 0%;
+  background: linear-gradient(90deg, var(--rust), var(--rust2));
+  transition: width .1s linear; border-radius: 2px;
+}
+.fp-bar-pct { font-size: 12px; color: var(--muted); min-width: 34px; text-align: right; font-weight: 500; }
+
+/* ══════════════════════════════════
+   PAGE 3 — RESULT
+══════════════════════════════════ */
+.res-tag {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: rgba(61,122,95,.1); color: var(--green);
+  border: 1px solid rgba(61,122,95,.25);
+  border-radius: 30px; padding: 5px 14px;
+  font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase;
+  margin-bottom: 18px;
+}
+.res-tag::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--green); animation: blink 1.4s ease-in-out infinite; }
+@keyframes blink { 0%,100% { opacity:1; } 50% { opacity:.3; } }
+
+.res-headline {
+  font-family: 'Playfair Display', serif;
+  font-size: 18px; font-weight: 700; text-align: center;
+  color: var(--muted); margin-bottom: 6px; letter-spacing: .02em;
+}
+.res-allergy {
+  font-family: 'Playfair Display', serif;
+  font-size: 46px; font-weight: 700; text-align: center; line-height: 1.12;
+  color: var(--text); margin-bottom: 28px;
+}
+.res-allergy em { font-style: italic; color: var(--rust); }
+
+/* result card */
+.res-card {
+  background: var(--white); border: 1.5px solid var(--sand);
+  border-radius: 24px; padding: 26px 24px; width: 100%;
+  box-shadow: 0 4px 32px rgba(90,62,43,0.07); margin-bottom: 18px;
+}
+.res-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 0; border-bottom: 1px solid var(--warm);
+}
+.res-row:last-child { border-bottom: none; padding-bottom: 0; }
+.res-row-label { font-size: 13px; color: var(--muted); font-weight: 500; }
+.res-row-val   { font-size: 13px; font-weight: 600; color: var(--text); }
+.res-row-val.high   { color: var(--rust); }
+.res-row-val.medium { color: #c47a2e; }
+.res-row-val.low    { color: var(--green); }
+
+/* severity meter */
+.sev-wrap { width: 100%; margin: 20px 0 6px; }
+.sev-label-row {
+  display: flex; justify-content: space-between;
+  font-size: 11px; color: var(--muted); margin-bottom: 8px; font-weight: 500;
+}
+.sev-track {
+  width: 100%; height: 8px; background: var(--warm); border-radius: 4px; overflow: hidden;
+}
+.sev-fill {
+  height: 100%; border-radius: 4px; width: 0%;
+  transition: width 1.2s cubic-bezier(.4,0,.2,1);
+}
+
+/* learn button */
+.btn-learn {
+  width: 100%; background: var(--green);
+  color: var(--white); border: none; border-radius: 16px;
+  padding: 17px 20px; font-family: 'Outfit', sans-serif;
+  font-size: 16px; font-weight: 600; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  transition: background .2s, transform .15s, box-shadow .2s;
+  box-shadow: 0 4px 20px rgba(61,122,95,.35);
+  letter-spacing: .02em; margin-bottom: 10px;
+}
+.btn-learn:hover { background: var(--green2); transform: translateY(-2px); box-shadow: 0 8px 28px rgba(61,122,95,.4); }
+.btn-learn:active { transform: scale(.98); }
+
+.btn-redo {
+  background: none; border: none; color: var(--muted);
+  font-family: 'Outfit', sans-serif; font-size: 13px;
+  cursor: pointer; padding: 8px; text-decoration: underline;
+  text-underline-offset: 3px; font-weight: 400;
+}
+.btn-redo:hover { color: var(--rust); }
+
+/* ══════════════════════════════════
+   PAGE 4 — LEARN / TREAT
+══════════════════════════════════ */
+.learn-back {
+  align-self: flex-start; background: none; border: none;
+  color: var(--muted); font-family: 'Outfit', sans-serif;
+  font-size: 13px; cursor: pointer; padding: 0;
+  margin-bottom: 24px; display: flex; align-items: center; gap: 5px;
+  transition: color .2s;
+}
+.learn-back:hover { color: var(--rust); }
+
+.learn-h {
+  font-family: 'Playfair Display', serif; font-size: 32px; font-weight: 700;
+  margin-bottom: 4px; align-self: flex-start; color: var(--text);
+}
+.learn-h em { font-style: italic; color: var(--rust); }
+.learn-sub {
+  font-size: 14px; color: var(--muted); margin-bottom: 26px;
+  align-self: flex-start; line-height: 1.65;
+}
+
+.step-card {
+  background: var(--white); border: 1.5px solid var(--sand);
+  border-radius: 18px; padding: 16px 18px; width: 100%;
+  margin-bottom: 10px; display: flex; gap: 14px; align-items: flex-start;
+  box-shadow: 0 2px 16px rgba(90,62,43,0.05);
+}
+.step-num {
+  width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0;
+  background: var(--cream); border: 1.5px solid var(--sand);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; font-weight: 700; color: var(--rust);
+}
+.step-body h3 { font-size: 14px; font-weight: 600; margin-bottom: 3px; color: var(--text); }
+.step-body p  { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+.warn-box {
+  background: rgba(196,92,46,0.06); border: 1.5px solid rgba(196,92,46,0.22);
+  border-radius: 16px; padding: 16px 18px; width: 100%; margin-top: 4px;
+}
+.warn-box h3 { font-size: 13px; font-weight: 600; color: var(--rust); margin-bottom: 5px; }
+.warn-box p  { font-size: 13px; color: var(--muted); line-height: 1.65; }
+.warn-box a  { color: var(--green); font-weight: 500; }
+
+/* ── CONFETTI ── */
+#confetti-canvas { position: fixed; inset: 0; pointer-events: none; z-index: 999; }
+</style>
+</head>
+<body>
+
+<!-- floating dots -->
+<div class="dots" aria-hidden="true">
+  <div class="dot" style="width:12px;height:12px;top:8%;left:7%;animation-delay:0s;animation-duration:11s"></div>
+  <div class="dot" style="width:8px;height:8px;top:15%;right:12%;animation-delay:2s;animation-duration:13s"></div>
+  <div class="dot" style="width:16px;height:16px;top:72%;right:8%;animation-delay:1s;animation-duration:10s"></div>
+  <div class="dot" style="width:10px;height:10px;bottom:15%;left:10%;animation-delay:3s;animation-duration:14s"></div>
+  <div class="dot" style="width:6px;height:6px;top:45%;left:3%;animation-delay:1.5s;animation-duration:9s"></div>
+  <div class="dot" style="width:14px;height:14px;bottom:30%;right:5%;animation-delay:2.5s;animation-duration:12s"></div>
+</div>
+
+<canvas id="confetti-canvas"></canvas>
+
+<div class="wrapper">
+
+  <!-- ════════════ PAGE 1: FORM ════════════ -->
+  <div class="screen active" id="s-form">
+    <div class="brand">
+      <div class="brand-icon">🧪</div>
+      <span class="brand-name">Allergy Test</span>
+    </div>
+
+    <h1 class="hero-headline">Know your<br><span>allergies</span></h1>
+    <p class="hero-sub">Enter your details and place your finger on the sensor for a personalised allergy scan.</p>
+
+    <div class="card">
+      <div class="field">
+        <label for="inp-name">Your name</label>
+        <input type="text" id="inp-name" placeholder="e.g. Alex" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="inp-age">Your age</label>
+        <div class="select-wrap">
+          <select id="inp-age">
+            <option value="" disabled selected>Choose your age</option>
+            <option>Under 18</option>
+            <option>18–24</option><option>25–34</option><option>35–44</option>
+            <option>45–54</option><option>55–64</option><option>65+</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn-start" onclick="goPage2()">
+      Start
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M9 3.5 L14.5 9 L9 14.5M4 9h10.5" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <p class="fine-print">For entertainment only. Not a medical diagnosis. Consult a doctor for real allergy concerns.</p>
+  </div>
+
+  <!-- ════════════ PAGE 2: FINGERPRINT ════════════ -->
+  <div class="screen" id="s-fp">
+    <p class="fp-hello">Hi, <em id="fp-name"></em></p>
+    <p class="fp-instruction">Press and hold your finger on the<br>sensor below to begin scanning</p>
+
+    <div class="fp-zone" id="fp-zone">
+      <!-- pulse rings -->
+      <div class="fp-ring"></div>
+      <div class="fp-ring r2"></div>
+      <div class="fp-ring r3"></div>
+
+      <!-- arc progress SVG -->
+      <svg class="fp-arc-svg" viewBox="0 0 200 200">
+        <circle cx="100" cy="100" r="90" fill="none" stroke="rgba(196,92,46,0.1)" stroke-width="3.5"/>
+        <circle id="fp-arc" cx="100" cy="100" r="90" fill="none"
+          stroke="url(#fpGrad)" stroke-width="3.5" stroke-linecap="round"
+          transform="rotate(-90 100 100)"/>
+        <defs>
+          <linearGradient id="fpGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%"   stop-color="#c45c2e"/>
+            <stop offset="100%" stop-color="#e07345"/>
+          </linearGradient>
+        </defs>
+      </svg>
+
+      <!-- tappable circle -->
+      <div class="fp-circle" id="fp-circle"
+           onmousedown="startScan(event)" ontouchstart="startScan(event)"
+           onmouseup="stopScan()" ontouchend="stopScan()"
+           onmouseleave="stopScan()">
+        <!-- fingerprint SVG icon -->
+        <svg class="fp-svg" viewBox="0 0 60 60" fill="none">
+          <!-- outer arcs -->
+          <path d="M 8 30 A 22 22 0 0 1 52 30" stroke="#c45c2e" stroke-width="1.8" stroke-linecap="round" opacity=".40"/>
+          <path d="M 8 30 Q 8 52 30 52" stroke="#c45c2e" stroke-width="1.6" stroke-linecap="round" opacity=".35"/>
+          <path d="M 52 30 Q 52 52 30 52" stroke="#c45c2e" stroke-width="1.6" stroke-linecap="round" opacity=".35"/>
+          <!-- mid arcs -->
+          <path d="M 13 30 A 17 17 0 0 1 47 30" stroke="#c45c2e" stroke-width="1.8" stroke-linecap="round" opacity=".58"/>
+          <path d="M 13 30 Q 13 47 30 47" stroke="#c45c2e" stroke-width="1.6" stroke-linecap="round" opacity=".5"/>
+          <path d="M 47 30 Q 47 47 30 47" stroke="#c45c2e" stroke-width="1.6" stroke-linecap="round" opacity=".5"/>
+          <!-- inner arcs -->
+          <path d="M 18 30 A 12 12 0 0 1 42 30" stroke="#e07345" stroke-width="1.8" stroke-linecap="round" opacity=".75"/>
+          <path d="M 18 30 Q 18 42 30 42" stroke="#e07345" stroke-width="1.6" stroke-linecap="round" opacity=".65"/>
+          <path d="M 42 30 Q 42 42 30 42" stroke="#e07345" stroke-width="1.6" stroke-linecap="round" opacity=".65"/>
+          <!-- innermost -->
+          <path d="M 23 30 A 7 7 0 0 1 37 30" stroke="#e07345" stroke-width="1.8" stroke-linecap="round" opacity=".9"/>
+          <path d="M 23 30 Q 23 37 30 37" stroke="#e07345" stroke-width="1.6" stroke-linecap="round" opacity=".8"/>
+          <path d="M 37 30 Q 37 37 30 37" stroke="#e07345" stroke-width="1.6" stroke-linecap="round" opacity=".8"/>
+          <!-- center -->
+          <circle cx="30" cy="30" r="2.5" fill="#c45c2e"/>
+        </svg>
+        <span class="fp-tag" id="fp-tag">Tap &amp; hold</span>
+      </div>
+
+      <!-- sweep overlay -->
+      <div class="fp-sweep-clip"><div class="fp-sweep-bar" id="fp-sweep-bar"></div></div>
+    </div>
+
+    <p class="fp-hint" id="fp-hint"><strong>Press and hold</strong> to start scanning</p>
+    <div class="fp-bar-wrap" id="fp-bar-wrap">
+      <div class="fp-bar-track"><div class="fp-bar-fill" id="fp-bar"></div></div>
+      <span class="fp-bar-pct" id="fp-pct">0%</span>
+    </div>
+  </div>
+
+  <!-- ════════════ PAGE 3: RESULT ════════════ -->
+  <div class="screen" id="s-result">
+    <span class="res-tag">Scan complete</span>
+    <p class="res-headline">You are allergic to</p>
+    <h2 class="res-allergy" id="res-allergy-name"></h2>
+
+    <div class="res-card">
+      <div class="res-row">
+        <span class="res-row-label">Allergen</span>
+        <span class="res-row-val" id="rv-allergen"></span>
+      </div>
+      <div class="res-row">
+        <span class="res-row-label">Severity</span>
+        <span class="res-row-val" id="rv-severity"></span>
+      </div>
+      <div class="res-row">
+        <span class="res-row-label">Reaction type</span>
+        <span class="res-row-val" id="rv-reaction"></span>
+      </div>
+      <div class="res-row">
+        <span class="res-row-label">Affected area</span>
+        <span class="res-row-val" id="rv-area"></span>
+      </div>
+
+      <!-- severity bar -->
+      <div class="sev-wrap">
+        <div class="sev-label-row">
+          <span>Sensitivity level</span>
+          <span id="sev-pct">0%</span>
+        </div>
+        <div class="sev-track"><div class="sev-fill" id="sev-fill"></div></div>
+      </div>
+    </div>
+
+    <button class="btn-learn" onclick="goLearn()">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M9 2a7 7 0 1 0 0 14A7 7 0 0 0 9 2Zm-.75 3.75a.75.75 0 1 1 1.5 0 .75.75 0 0 1-1.5 0Zm.75 2a.75.75 0 0 1 .75.75v3a.75.75 0 0 1-1.5 0v-3A.75.75 0 0 1 9 7.75Z" fill="white"/></svg>
+      Learn how to treat
+    </button>
+    <button class="btn-redo" onclick="restart()">Take the test again</button>
+  </div>
+
+  <!-- ════════════ PAGE 4: LEARN ════════════ -->
+  <div class="screen" id="s-learn">
+    <button class="learn-back" onclick="show('s-result')">← Back to results</button>
+    <h2 class="learn-h">How to <em>treat</em> it</h2>
+    <p class="learn-sub" id="learn-intro">Here are the recommended steps to manage your allergy.</p>
+
+    <div class="step-card">
+      <div class="step-num">1</div>
+      <div class="step-body">
+        <h3>See an allergist</h3>
+        <p>Book an appointment with a certified allergist for proper testing and a personalised treatment plan.</p>
+      </div>
+    </div>
+    <div class="step-card">
+      <div class="step-num">2</div>
+      <div class="step-body">
+        <h3>Avoid the trigger</h3>
+        <p id="step2-text">Identify and eliminate the allergen from your environment and diet as much as possible.</p>
+      </div>
+    </div>
+    <div class="step-card">
+      <div class="step-num">3</div>
+      <div class="step-body">
+        <h3>Carry antihistamines</h3>
+        <p>Keep over-the-counter antihistamines on hand for mild reactions. Consult your doctor for the right type.</p>
+      </div>
+    </div>
+    <div class="step-card">
+      <div class="step-num">4</div>
+      <div class="step-body">
+        <h3>Consider immunotherapy</h3>
+        <p>Allergy shots or sublingual drops can gradually desensitise your immune system over 3–5 years.</p>
+      </div>
+    </div>
+    <div class="step-card">
+      <div class="step-num">5</div>
+      <div class="step-body">
+        <h3>Track your symptoms</h3>
+        <p>Keep a daily log of symptoms, exposures, and reactions to help your doctor fine-tune your treatment.</p>
+      </div>
+    </div>
+    <div class="warn-box">
+      <h3>Severe reaction (anaphylaxis)?</h3>
+      <p>If you experience difficulty breathing, swelling of throat, or rapid heartbeat — call emergency services immediately. Ask your doctor about carrying an <a href="#">EpiPen</a>.</p>
+    </div>
+  </div>
+
+</div><!-- /wrapper -->
+
+<script>
+/* ─── DATA ─── */
+const ALLERGIES = [
+  { name: 'Pollen',      reaction: 'Respiratory', area: 'Airways & eyes', severity: 'Moderate', sevPct: 62, sevClass: 'medium', sevColor: '#d4821a' },
+  { name: 'Peanuts',     reaction: 'Systemic',    area: 'Whole body',     severity: 'High',     sevPct: 84, sevClass: 'high',   sevColor: '#c45c2e' },
+  { name: 'Dust Mites',  reaction: 'Respiratory', area: 'Airways',        severity: 'Moderate', sevPct: 55, sevClass: 'medium', sevColor: '#d4821a' },
+  { name: 'Cat Fur',     reaction: 'Contact',     area: 'Skin & airways', severity: 'Moderate', sevPct: 58, sevClass: 'medium', sevColor: '#d4821a' },
+  { name: 'Gluten',      reaction: 'Digestive',   area: 'GI tract',       severity: 'High',     sevPct: 77, sevClass: 'high',   sevColor: '#c45c2e' },
+  { name: 'Shellfish',   reaction: 'Systemic',    area: 'Whole body',     severity: 'High',     sevPct: 88, sevClass: 'high',   sevColor: '#c45c2e' },
+  { name: 'Latex',       reaction: 'Contact',     area: 'Skin',           severity: 'Low',      sevPct: 36, sevClass: 'low',    sevColor: '#3d7a5f' },
+  { name: 'Bee Venom',   reaction: 'Systemic',    area: 'Whole body',     severity: 'High',     sevPct: 80, sevClass: 'high',   sevColor: '#c45c2e' },
+  { name: 'Mould',       reaction: 'Respiratory', area: 'Airways',        severity: 'Moderate', sevPct: 50, sevClass: 'medium', sevColor: '#d4821a' },
+  { name: 'Soy',         reaction: 'Digestive',   area: 'GI tract',       severity: 'Low',      sevPct: 32, sevClass: 'low',    sevColor: '#3d7a5f' },
+];
+
+const AVOID_TIPS = {
+  'Pollen':    'Stay indoors on high-pollen days, keep windows closed, and shower after outdoor activities.',
+  'Peanuts':   'Check all food labels carefully, ask about ingredients at restaurants, and avoid cross-contaminated products.',
+  'Dust Mites':'Use allergen-proof mattress covers, wash bedding weekly in hot water, and keep humidity below 50%.',
+  'Cat Fur':   'Avoid direct contact, use HEPA air purifiers, and wash hands thoroughly after touching cats.',
+  'Gluten':    'Follow a strict gluten-free diet, read food labels, and look for certified gluten-free products.',
+  'Shellfish': 'Completely avoid all shellfish and inform kitchen staff at restaurants about your allergy.',
+  'Latex':     'Avoid latex gloves and products; inform healthcare providers before any procedure.',
+  'Bee Venom': 'Avoid outdoor areas with heavy flowers or hives; wear protective clothing when gardening.',
+  'Mould':     'Fix damp or leaky areas at home, use dehumidifiers, and avoid outdoor areas with decaying leaves.',
+  'Soy':       'Read labels for soy derivatives, avoid tofu and soy sauce, and choose soy-free alternatives.',
+};
+
+/* ─── STATE ─── */
+let userName = '';
+let scanPct = 0;
+let scanning = false;
+let scanTimer = null;
+let chosenAllergy = null;
+
+/* ─── SCREEN SWITCH ─── */
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s => { s.classList.remove('active'); s.style.display = 'none'; });
+  const el = document.getElementById(id);
+  el.style.display = '';
+  requestAnimationFrame(() => el.classList.add('active'));
+}
+
+/* ─── PAGE 1 → 2 ─── */
+function goPage2() {
+  const n = document.getElementById('inp-name');
+  const a = document.getElementById('inp-age');
+  if (!n.value.trim()) { n.style.borderColor = 'var(--rust)'; n.focus(); return; }
+  if (!a.value)        { a.style.borderColor = 'var(--rust)'; return; }
+  userName = n.value.trim().split(' ')[0];
+  document.getElementById('fp-name').textContent = userName;
+  show('s-fp');
+}
+
+/* ─── SCAN ─── */
+function startScan(e) {
+  if (e) e.preventDefault();
+  if (scanning) return;
+  scanning = true; scanPct = 0;
+
+  const circ = document.getElementById('fp-circle');
+  const arc  = document.getElementById('fp-arc');
+  const bar  = document.getElementById('fp-bar');
+  const pct  = document.getElementById('fp-pct');
+  const wrap = document.getElementById('fp-bar-wrap');
+  const hint = document.getElementById('fp-hint');
+  const tag  = document.getElementById('fp-tag');
+  const swb  = document.getElementById('fp-sweep-bar');
+
+  circ.classList.add('scanning');
+  wrap.classList.add('show');
+  hint.innerHTML = '<strong>Hold still…</strong> analysing your fingerprint';
+  tag.textContent = 'Scanning…';
+  swb.style.animation = 'sweepbar 1.0s ease-in-out infinite';
+  swb.style.opacity = '1';
+
+  scanTimer = setInterval(() => {
+    scanPct += Math.random() * 3.4 + 1.2;
+    if (scanPct > 100) scanPct = 100;
+    const f = scanPct / 100;
+    arc.style.strokeDashoffset = 565 - f * 565;
+    bar.style.width = scanPct + '%';
+    pct.textContent = Math.floor(scanPct) + '%';
+    if (scanPct >= 100) { clearInterval(scanTimer); scanTimer = null; setTimeout(finishScan, 350); }
+  }, 58);
+}
+
+function stopScan() {
+  if (!scanning || scanPct >= 99) return;
+  clearInterval(scanTimer); scanTimer = null;
+  scanning = false; scanPct = 0;
+  resetFpUI();
+}
+
+function resetFpUI() {
+  const circ = document.getElementById('fp-circle');
+  circ.classList.remove('scanning');
+  document.getElementById('fp-arc').style.strokeDashoffset = 565;
+  document.getElementById('fp-bar').style.width = '0%';
+  document.getElementById('fp-pct').textContent = '0%';
+  document.getElementById('fp-bar-wrap').classList.remove('show');
+  document.getElementById('fp-hint').innerHTML = '<strong>Press and hold</strong> to start scanning';
+  document.getElementById('fp-tag').textContent = 'Tap & hold';
+  const swb = document.getElementById('fp-sweep-bar');
+  swb.style.animation = 'none'; swb.style.opacity = '0';
+}
+
+function finishScan() {
+  chosenAllergy = ALLERGIES[Math.floor(Math.random() * ALLERGIES.length)];
+  buildResult();
+  show('s-result');
+  requestAnimationFrame(() => {
+    setTimeout(animateSev, 280);
+    setTimeout(launchConfetti, 400);
+  });
+}
+
+/* ─── RESULT ─── */
+function buildResult() {
+  const al = chosenAllergy;
+  // big name with italic first word
+  const words = al.name.split(' ');
+  document.getElementById('res-allergy-name').innerHTML =
+    words.length > 1 ? `<em>${words[0]}</em> ${words.slice(1).join(' ')}` : `<em>${al.name}</em>`;
+  document.getElementById('rv-allergen').textContent  = al.name;
+  const sevEl = document.getElementById('rv-severity');
+  sevEl.textContent  = al.severity;
+  sevEl.className    = 'res-row-val ' + al.sevClass;
+  document.getElementById('rv-reaction').textContent  = al.reaction;
+  document.getElementById('rv-area').textContent      = al.area;
+  // severity bar colour
+  document.getElementById('sev-fill').style.background =
+    `linear-gradient(90deg, ${al.sevColor}88, ${al.sevColor})`;
+}
+
+function animateSev() {
+  const al    = chosenAllergy;
+  const fill  = document.getElementById('sev-fill');
+  const pctEl = document.getElementById('sev-pct');
+  fill.style.width = al.sevPct + '%';
+  let c = 0;
+  const tick = () => { c += 2; if (c > al.sevPct) c = al.sevPct; pctEl.textContent = c + '%'; if (c < al.sevPct) requestAnimationFrame(tick); };
+  tick();
+}
+
+/* ─── LEARN ─── */
+function goLearn() {
+  document.getElementById('learn-intro').textContent =
+    `Steps to manage your ${chosenAllergy.name} allergy effectively.`;
+  document.getElementById('step2-text').textContent =
+    AVOID_TIPS[chosenAllergy.name] || 'Identify and avoid the allergen source as much as possible.';
+  show('s-learn');
+}
+
+/* ─── RESTART ─── */
+function restart() {
+  ['inp-name','inp-age'].forEach(id => { document.getElementById(id).value = ''; document.getElementById(id).style.borderColor = ''; });
+  scanning = false; scanPct = 0;
+  resetFpUI();
+  show('s-form');
+}
+
+/* ─── CONFETTI ─── */
+function launchConfetti() {
+  const cv = document.getElementById('confetti-canvas');
+  const ctx = cv.getContext('2d');
+  cv.width = window.innerWidth; cv.height = window.innerHeight;
+  const cols = ['#c45c2e','#e07345','#f5ebe0','#3d7a5f','#52a67d','#fbbf24','#e8d5c0','#f5c9b3'];
+  const ps = Array.from({length:110}, () => ({
+    x:  Math.random() * cv.width,
+    y: -10 - Math.random() * 120,
+    w:  Math.random() * 10 + 4,
+    h:  Math.random() * 4 + 2,
+    r:  Math.random() * Math.PI * 2,
+    dr: (Math.random() - .5) * .16,
+    vy: Math.random() * 3.5 + 1.5,
+    vx: (Math.random() - .5) * 2.5,
+    col: cols[Math.floor(Math.random() * cols.length)], op: 1
+  }));
+  let frame = 0;
+  function draw() {
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    let alive = false;
+    ps.forEach(p => {
+      p.y += p.vy; p.x += p.vx; p.r += p.dr;
+      if (p.y > cv.height * .65) p.op -= .022;
+      if (p.op > 0) alive = true;
+      ctx.save(); ctx.globalAlpha = Math.max(0, p.op);
+      ctx.translate(p.x, p.y); ctx.rotate(p.r);
+      ctx.fillStyle = p.col; ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
+      ctx.restore();
+    });
+    frame++;
+    if (alive && frame < 290) requestAnimationFrame(draw);
+    else ctx.clearRect(0, 0, cv.width, cv.height);
+  }
+  draw();
+}
+
+/* ─── INPUT RESET ─── */
+['inp-name','inp-age'].forEach(id => {
+  const el = document.getElementById(id);
+  el.addEventListener('input',  () => el.style.borderColor = '');
+  el.addEventListener('change', () => el.style.borderColor = '');
+});
+</script>
+</body>
+</html>
